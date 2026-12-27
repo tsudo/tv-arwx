@@ -1,0 +1,61 @@
+---
+// Asks for a ZIP code, or a town from config/local.js. Shown in Settings when config/site.js has no HOME.
+import { LOCAL } from '../config/local.js';
+import { zipQuery } from '../lib/place.js';
+import { BASE } from '../lib/storage.js';
+---
+
+<section class="panel" id="place">
+  <h2>Place</h2>
+  {LOCAL.notice && <p>{LOCAL.notice}</p>}
+  <p id="place-now">{LOCAL.towns.length ? 'Pick your town if it is listed. Otherwise enter your ZIP code. Warnings cover only its county.' : 'Enter a ZIP code to get your forecast, radar and alerts.'}</p>
+  {LOCAL.towns.length > 0 && <div class="choices towns" role="group" aria-label="Towns">{LOCAL.towns.map(([name, zip, county]) => <a class="town" href={`${BASE}settings/${zipQuery(zip)}`}>{name}<small>{county}</small></a>)}</div>}
+  <form id="place-form">
+    <label for="zip">ZIP code</label>
+    <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" size="6" />
+    <button type="submit">Use this place</button>
+  </form>
+  <p id="place-status" role="status"></p>
+  <p id="place-link" hidden>Link to this place: <a></a></p>
+  <p>The ZIP code stays on this device, except in a link, where the web host can see it. The National Weather Service is asked about the middle of its area. Lower 48 states only.</p>
+</section>
+<script>
+  import { findPlace } from '../lib/findplace.js';
+  import { HAS_PLACE, linkZip, PLACE, zipQuery } from '../lib/place.js';
+  import { BASE, saved } from '../lib/storage.js';
+  import { getJson } from '../scripts/util.js';
+
+  const say = (text) => { document.getElementById('place-status').textContent = text; };
+  const zip = document.getElementById('zip') as HTMLInputElement;
+  if (HAS_PLACE) document.getElementById('place-now').textContent = `Showing ${PLACE.name}, ${PLACE.area}${PLACE.zip ? ` (${PLACE.zip})` : ''}. Storm warnings are for ${PLACE.alertArea}.`;
+  else (document.querySelector<HTMLElement>('.town') ?? zip).focus();
+  if (PLACE.zip) {
+    const link = document.querySelector('#place-link a') as HTMLAnchorElement;
+    link.href = `${location.origin}${BASE}${zipQuery(PLACE.zip)}`;
+    link.textContent = link.href;
+    document.getElementById('place-link').hidden = false;
+  }
+
+  let entries = 0;
+  document.getElementById('place-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    entries += 1;
+    const mine = entries; // the last one entered counts, however long an earlier one takes
+    say('Looking up the forecast office and nearest weather station.');
+    try {
+      const place = await findPlace(zip.value.trim(), getJson, BASE);
+      if (mine !== entries) return;
+      if (saved.set('place', JSON.stringify(place))) location.href = BASE;
+      else say('This browser does not allow saving, so it cannot keep a place. Set HOME_ZIP in src/config/site.js instead.');
+    } catch (err) {
+      if (mine === entries) say(err.message);
+    }
+  });
+
+  // A link such as ?zip=80202 fills in the form and sends it. If the lookup fails, the form is there to try again.
+  const asked = linkZip(location.search);
+  if (asked) {
+    zip.value = asked;
+    (document.getElementById('place-form') as HTMLFormElement).requestSubmit();
+  }
+</script>
