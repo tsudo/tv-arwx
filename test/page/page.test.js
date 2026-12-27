@@ -116,11 +116,7 @@ async function open({ supplier = () => 'ok', alerts = () => [], picture = () => 
   await context.addInitScript(([key, place, settings]) => {
     localStorage.setItem(`${key}place`, place);
     localStorage.setItem(`${key}settings`, settings);
-<<<<<<< HEAD
-  }, [base === '/' ? '' : base, JSON.stringify(PLACE), 's=1&night=off&stocks=off&hours=off&earth=off&space=off&station=off&sky=off&cities=off&winter=off&santa=off&localpics=off']); // maps only
-=======
-  }, [base === '/' ? '' : base, JSON.stringify(PLACE), 's=1&night=off&stocks=off&hours=off&earth=off&space=off&station=off&sky=off&cities=off&winter=off&santa=off' + settings]); // maps only
->>>>>>> picks-5-9
+  }, [base === '/' ? '' : base, JSON.stringify(PLACE), 's=1&night=off&stocks=off&hours=off&earth=off&space=off&station=off&sky=off&cities=off&winter=off&santa=off&localpics=off' + settings]); // maps only
   const page = await context.newPage();
   page.on('pageerror', (err) => faults.push(`error: ${err.message}`));
   page.on('console', (m) => {
