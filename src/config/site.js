@@ -25,7 +25,7 @@ export const TURNS = { radar: 40, map: 20, picture: 45, inARow: 2 };
 export const EDITIONS = [
   { from: 5, to: 10, slides: ['hours', 'week', 'path', 'local'], cards: ['local', 'word', 'month'] },
   { from: 10, to: 17, slides: ['hours', 'week', 'record', 'rain', 'local'], cards: ['local'] },
-  { from: 17, to: 24, slides: ['stars', 'planets', 'coming', 'week', 'local'], cards: ['games', 'local'] },
+  { from: 17, to: 24, slides: ['stars', 'planets', 'coming', 'week', 'local'], cards: ['local'] },
 ];
 
 export const NIGHT = { from: 22, to: 6 };
@@ -58,33 +58,12 @@ export const NEWS = [
   { id: 'agfc', name: 'Arkansas Game and Fish', kind: 'rss', url: 'https://www.agfc.com/feed/', home: 'https://www.agfc.com/', skip: /\bmeeting\b/i },
 ];
 
-/* ---------- Stocks: companies with their head office in Arkansas, and two market indexes ---------- */
+/* ---------- Stocks and teams: none, so nobody here is sent to TradingView or ESPN ---------- */
 
-export const STOCKS = [
-  { proName: 'NASDAQ:WMT', title: 'Walmart' },
-  { proName: 'NYSE:TSN', title: 'Tyson Foods' },
-  { proName: 'NASDAQ:JBHT', title: 'J.B. Hunt' },
-  { proName: 'AMEX:DDS', title: 'Dillard’s' }, // TradingView has it here, not under NYSE. Checked 2026-12-27
-  { proName: 'NYSE:MUSA', title: 'Murphy USA' },
-  { proName: 'NASDAQ:ARCB', title: 'ArcBest' },
-  { proName: 'NASDAQ:OZK', title: 'Bank OZK' },
-  { proName: 'NASDAQ:SFNC', title: 'Simmons' },
-  { proName: 'NYSE:HOMB', title: 'Home BancShares' },
-  { proName: 'NASDAQ:UNIT', title: 'Uniti' },
-  { proName: 'NASDAQ:WEST', title: 'Westrock Coffee' },
-  { proName: 'FOREXCOM:SPXUSD', title: 'S&P 500' },
-  { proName: 'FOREXCOM:DJI', title: 'Dow' },
-];
-
-/* ---------- Teams ---------- */
+export const STOCKS = [];
 
 export const TEAM = 'Razorbacks';
-export const SPORTS = [
-  { id: 'mbb', label: 'Men’s basketball', path: 'basketball/mens-college-basketball', team: '8' },
-  { id: 'base', label: 'Baseball', path: 'baseball/college-baseball', team: '58' },
-  { id: 'wbb', label: 'Women’s basketball', path: 'basketball/womens-college-basketball', team: '8' },
-  { id: 'fb', label: 'Football', path: 'football/college-football', team: '8' },
-];
+export const SPORTS = [];
 
 /* ---------- Audio and video ---------- */
 
