@@ -2,7 +2,7 @@
 
 **Open it:** <https://tv.arwx.info/>. The Arkansas version of [TV Fern](https://tvfern.com/).
 
-A quiet web page for a TV you leave on, for Arkansas: radar, National Weather Service warnings for your county, the forecast, Arkansas headlines, history, pictures and stocks. It is free, needs no account, and works with a TV remote.
+A quiet web page for a TV you leave on, for Arkansas: radar, National Weather Service warnings for your county, the forecast, Arkansas headlines, history and pictures. It is free, needs no account, and works with a TV remote.
 
 Pick a town or enter a ZIP code the first time. The choice stays on that screen.
 
