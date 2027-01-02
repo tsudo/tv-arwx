@@ -66,14 +66,14 @@ after(async () => {
   await server?.stop();
 });
 
-/** Looks at the page. `change` may give another answer for an address, or 'fail'. `script` runs in the page before its own. `pages` handles the site's own files. */
-function lookWith({ change = () => undefined, script, pages, ...options } = {}) {
+/** Looks at the page. `change` may give another answer for an address, or 'fail'. `script` runs in the page before its own, and gets `words`. `pages` handles the site's own files. */
+function lookWith({ change = () => undefined, script, words, pages, ...options } = {}) {
   return look(browser, { url, seconds: 15, ...options, prepare: async (context) => {
     if (pages) {
       await context.grantPermissions(['local-network-access']); // or Chrome itself refuses a source on this computer
       await context.route((address) => address.origin === new URL(url).origin, pages);
     }
-    if (script) await context.addInitScript(script);
+    if (script) await context.addInitScript(script, words);
     await context.route((address) => address.protocol === 'https:', (route) => {
       const address = new URL(route.request().url());
       const reply = change(address) ?? answer(address);
@@ -125,11 +125,19 @@ describe('the look at the live page', { concurrency: 1, timeout: 600_000 }, () =
     assert.match(hidden.problems.join('\n'), /have color on the screen/);
     assert.match(hidden.problems.join('\n'), /fresh time over an empty map/);
     // A page that has no radar and gives the time all the same, as versions before 1.8.4 did.
-    const lying = await lookWith({ cut: '/nexrad-', script: () => setInterval(() => {
-      const status = document.getElementById('radar-status');
-      const at = new Date(Date.now() - 4 * 60_000).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-      if (status) status.textContent = `Radar ${window.radarTime ??= at}`;
-    }, 50) });
+    const at = Date.now() - 4 * MINUTE;
+    const text = `Radar ${new Date(at).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
+    const lying = await lookWith({
+      cut: '/nexrad-',
+      change: (a) => (a.pathname.endsWith('/n0q_0.json') ? { meta: { valid: iso(at) } } : undefined),
+      script: (words) => document.addEventListener('DOMContentLoaded', () => {
+        const status = document.getElementById('radar-status');
+        const lie = () => { if (status && status.textContent !== words) status.textContent = words; };
+        if (status) new MutationObserver(lie).observe(status, { childList: true, characterData: true, subtree: true }); // at once, so the true words are never read
+        lie();
+      }),
+      words: text,
+    });
     console.log(lying.problems.join('\n'));
     assert.match(lying.problems.join('\n'), /fresh time over an empty map/);
   });
