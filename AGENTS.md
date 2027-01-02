@@ -23,6 +23,7 @@ A static page for a TV, built with Astro and plain JavaScript, published to GitH
 | `src/lib/` | Rules without page or network code, all tested. `place.js` holds the current place, `findplace.js` turns a ZIP code into one, `settings.js` lists every switch |
 | `src/worker/` | Loaders for headlines, scores, climate records and the space station |
 | `scripts/get-news.mjs` | Saves headlines to `public/data/news.json` before each build, because news sites do not let other pages read their feeds |
+| `test/live/` | `live.test.js` opens the public page and fails when radar, watches, weather or forecast are missing. `proof.test.js` shows that it notices each fault, on a build of this copy. Neither is part of `pnpm test` or `pnpm check` |
 | `public/zips/` | ZIP code positions from the Census Bureau, one file for each first two digits |
 | `.github/workflows/publish.yml` | Tests, builds and publishes, on every change and on a timer. GitHub skips many of the hourly runs, so headlines can be hours old |
 
